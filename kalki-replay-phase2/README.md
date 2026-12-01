@@ -11,7 +11,7 @@ The simulation hosts a fixed two-marker fixture. Gazebo publishes one timestampe
 ## What has been verified
 
 - Offline: 12 unit and calibration tests passed. Run `python replay.py > offline-trace.json` to save the decisions from the SDF file.
-- Live ROS/Gazebo: prepared but not verified in the authoring environment, which lacks ROS, Gazebo, and a container runtime. A live run must receive real bridged poses; the script has no offline fallback and writes `live-trace.json` only after all three cases pass.
+- Live ROS/Gazebo: both cloud lanes passed in [GitHub Actions](https://github.com/Viditya/physical-agents/actions/runs/46564182657). A live run must receive real bridged poses; the script has no offline fallback and writes `live-trace.json` only after all three cases pass.
 - No hardware, model endpoints, rendering, or external models are used.
 
 ## Run it in a cloud runner
