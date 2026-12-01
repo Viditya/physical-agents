@@ -1,0 +1,38 @@
+name: KALKI hardware-interface acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hardware-handoff.yml'
+      - 'kalki-field/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bringup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lyrical
+            image: ros:lyrical-ros-base-resolute
+          - name: jazzy
+            image: ros:jazzy-ros-base-noble
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the deployable camera inspector
+        run: docker build --build-arg ROS_BASE="${{ matrix.image }}" -f kalki-field/Dockerfile -t kalki-field .
+      - name: Verify simulated optics and camera faults through ROS
+        run: |
+          mkdir -p evidence
+          docker run --rm -v "$PWD/evidence:/evidence" kalki-field bash kalki-field/run_acceptance.sh
+          test -s evidence/handoff-evidence.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kalki-field-${{ matrix.name }}
+          path: evidence/
+          if-no-files-found: warn
