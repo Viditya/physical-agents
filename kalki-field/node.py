@@ -52,9 +52,11 @@ def main():
 
     def publish(result, stamp=None):
         out.publish(String(data=json.dumps({**result,"camera_stamp_ns":stamp},allow_nan=False)))
+        print(f"KALKI_CAMERA_DECISION {stamp} {result['reason']}",flush=True)
 
     def on_image(msg):
         stamp=msg.header.stamp.sec*1_000_000_000+msg.header.stamp.nanosec
+        print(f"KALKI_CAMERA_FRAME {stamp} {msg.encoding}",flush=True)
         bad=gate.check_input(msg.header.frame_id,stamp,node.get_clock().now().nanoseconds,monotonic_ns())
         if bad:
             publish(make_decision(bad),stamp)
