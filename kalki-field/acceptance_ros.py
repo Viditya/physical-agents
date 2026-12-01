@@ -24,7 +24,7 @@ FRAME="handoff_camera_optical_frame"
 def main(out):
     rclpy.init()
     node=rclpy.create_node("kalki_camera_handoff_smoke")
-    pub=node.create_publisher(Image,TOPIC,QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT))
+    pub=node.create_publisher(Image,TOPIC,QoSProfile(depth=10,reliability=ReliabilityPolicy.RELIABLE))
     received=[]
     sub=node.create_subscription(String,RESULT,lambda m: received.append(json.loads(m.data)),10)
     def spin_until(accept, seconds=6):
@@ -56,6 +56,10 @@ def main(out):
 
     try:
         spin_until(lambda: True if pub.get_subscription_count() and sub.get_publisher_count() else None)
+        # Let the DDS graph settle before the first frame so the reliable publisher
+        # does not race discovery on slower CI runners.
+        for _ in range(10):
+            rclpy.spin_once(node, timeout_sec=.1)
         captures=[]
         for i,case in enumerate(CASES):
             mono=make_scene(case)
