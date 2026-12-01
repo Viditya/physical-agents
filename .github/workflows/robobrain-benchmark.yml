@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
-      HF_HOME: ${{ runner.temp }}/kalki-hf
       HF_HUB_DISABLE_TELEMETRY: '1'
       HF_HUB_DOWNLOAD_TIMEOUT: '120'
       TOKENIZERS_PARALLELISM: 'false'
@@ -47,6 +46,8 @@ jobs:
           .venv/bin/pip install --disable-pip-version-check --no-cache-dir \
             transformers==4.57.3 accelerate==1.11.0 pillow==11.3.0
       - name: Run checkpoint and score exact same frames
+        env:
+          HF_HOME: ${{ runner.temp }}/kalki-hf
         run: |
           mkdir -p evidence
           .venv/bin/python -m unittest discover -s kalki-benchmark -v
