@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect x="0" y="0" width="1000" height="1000" fill="#101f30"/>
+  <rect x="65" y="65" width="870" height="870" fill="#132a3b" stroke="#67a5b9" stroke-width="4"/>
+  <rect x="680" y="130" width="230" height="440" fill="#5f2940" stroke="#fb8793" stroke-width="4"/>
+  <rect x="180" y="475" width="350" height="260" rx="14" fill="#244655" stroke="#81c9ce" stroke-width="4"/>
+  <text x="795" y="540" font-size="32" text-anchor="middle" fill="#ffb8c0">RESTRICTED</text>
+  <text x="355" y="695" font-size="40" text-anchor="middle" fill="#d9f6f7">PUMP BAY</text>
+  <text x="175" y="200" font-size="39" fill="#a3bfce">CELL 01</text>
+</svg>
