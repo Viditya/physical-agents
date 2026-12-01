@@ -1,0 +1,40 @@
+name: KALKI live camera grounding benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/kalki-camera-benchmark]
+    paths:
+      - 'kalki-benchmark/**'
+      - '.github/workflows/camera-benchmark.yml'
+  pull_request:
+    paths:
+      - 'kalki-benchmark/**'
+      - '.github/workflows/camera-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  jetty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build Gazebo Jetty camera runner
+        run: docker build -f kalki-benchmark/Dockerfile -t kalki-camera .
+      - name: Verify coordinate conversion and benchmark checks
+        run: |
+          docker run --rm -v "$PWD/kalki-benchmark:/replay/kalki-benchmark:ro" kalki-camera \
+            python3 -m unittest discover -s kalki-benchmark -v
+      - name: Capture live camera frames and benchmark both detectors
+        run: |
+          mkdir -p evidence
+          docker run --rm -v "$PWD/evidence:/evidence" kalki-camera
+          test -s evidence/benchmark.json
+          test -s evidence/KALKI_Camera_Benchmark.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kalki-camera-evidence
+          path: evidence/
+          if-no-files-found: warn

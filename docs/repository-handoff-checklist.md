@@ -44,6 +44,6 @@ need; no cross-repository runtime dependency is currently required.
   workflow prepared in [the replay directory](../kalki-replay-phase2/).
 - [x] 12 offline tests passed, including the expected record / hold / hold
   decisions and rejection of missing or misframed poses.
-- [ ] Verify live Gazebo-to-ROS transport on ROS 2 Lyrical / Gazebo Jetty.
-- [ ] Verify the ROS 2 Jazzy / Gazebo Harmonic compatibility lane.
-- [ ] User reviews and merges the replay PR.
+- [x] Verified live Gazebo-to-ROS transport on ROS 2 Lyrical / Gazebo Jetty.
+- [x] Verified the ROS 2 Jazzy / Gazebo Harmonic compatibility lane.
+- [x] [Replay PR #1](https://github.com/Viditya/physical-agents/pull/1) merged at the user’s request after both [live CI lanes](https://github.com/Viditya/physical-agents/actions/runs/46564182657) passed.
