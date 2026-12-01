@@ -47,10 +47,13 @@ def tag_corner_sets(gray):
     options.cornerRefinementMethod=aruco.CORNER_REFINE_SUBPIX
     options.errorCorrectionRate=.3
     dictionary=tag_codes()
-    if hasattr(aruco,"ArucoDetector"):
-        corners, ids, _=aruco.ArucoDetector(dictionary,options).detectMarkers(gray)
-    else:
+    # The legacy function is stable across the OpenCV versions shipped by the
+    # ROS images. Some OpenCV 4.6 builds segfault in the newer ArucoDetector
+    # wrapper while processing the same valid frame.
+    if hasattr(aruco,"detectMarkers"):
         corners, ids, _=aruco.detectMarkers(gray,dictionary,parameters=options)
+    else:
+        corners, ids, _=aruco.ArucoDetector(dictionary,options).detectMarkers(gray)
     return [] if ids is None else [(int(k),p.reshape(4,2).astype(np.float64))
                                     for k,p in zip(ids.flat,corners)]
 
