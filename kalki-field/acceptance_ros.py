@@ -36,8 +36,7 @@ def main(out):
             rclpy.spin_once(node,timeout_sec=.03)
         raise RuntimeError("Timed out waiting for camera node's evidence output")
 
-    def send(gray, *, offset_ns=0, frame=FRAME, enc="mono8", repeat=None):
-        stamp=node.get_clock().now().nanoseconds+offset_ns if repeat is None else repeat
+    def make_message(gray, *, stamp, frame=FRAME, enc="mono8"):
         msg=Image()
         msg.header.frame_id=frame
         msg.header.stamp.sec,msg.header.stamp.nanosec=divmod(stamp,1_000_000_000)
@@ -47,12 +46,31 @@ def main(out):
         msg.encoding=enc
         msg.step=gray.strides[0]
         msg.data=array("B",gray.tobytes())
+        return msg
+
+    def send(gray, *, offset_ns=0, frame=FRAME, enc="mono8", repeat=None):
+        stamp=node.get_clock().now().nanoseconds+offset_ns if repeat is None else repeat
         start=len(received)
-        pub.publish(msg)
+        pub.publish(make_message(gray,stamp=stamp,frame=frame,enc=enc))
         event=spin_until(lambda: next((x for x in received[start:] if x["camera_stamp_ns"]==stamp),None))
         if event["profile"]!=PROFILE:
             raise AssertionError("Unexpected policy profile")
         return stamp,event
+
+    def warm_transport():
+        probe=cv2.UMat(4,4,cv2.CV_8UC1).get()
+        for _ in range(12):
+            stamp=node.get_clock().now().nanoseconds
+            start=len(received)
+            pub.publish(make_message(probe,stamp=stamp))
+            try:
+                event=spin_until(lambda: next((x for x in received[start:]
+                                                if x["camera_stamp_ns"]==stamp),None),.5)
+            except RuntimeError:
+                continue
+            if event["reason"]=="INVALID_IMAGE":
+                return
+        raise RuntimeError("Timed out warming ROS camera transport")
 
     try:
         spin_until(lambda: True if pub.get_subscription_count() and sub.get_publisher_count() else None)
@@ -60,6 +78,7 @@ def main(out):
         # does not race discovery on slower CI runners.
         for _ in range(10):
             rclpy.spin_once(node, timeout_sec=.1)
+        warm_transport()
         captures=[]
         for i,case in enumerate(CASES):
             mono=make_scene(case)
