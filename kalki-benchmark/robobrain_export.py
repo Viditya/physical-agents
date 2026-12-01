@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from benchmark import CASE_MARKERS, robobrain_points
+from benchmark import CASE_MARKERS
 
 MODEL="BAAI/RoboBrain2.5-4B"
 PROMPT=(
@@ -28,7 +28,6 @@ def main():
         frame=(args.capture_directory/(case+".png")).resolve()
         answer=worker.inference(PROMPT,str(frame),task="general",plot=False,
                                 do_sample=False,temperature=1.0)["answer"]
-        robobrain_points(answer)
         out[case]={"image_sha256":sha256(frame.read_bytes()).hexdigest(),
                    "model":MODEL,"answer":answer}
     args.output.write_text(json.dumps(out,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")

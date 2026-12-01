@@ -112,9 +112,11 @@ def score(case, truth, predictions, drawing, image_sha):
     out = {"case":case,"image_sha256":image_sha,"truth_yx_1000":truth,
            "expected":expected["decision"],"expected_reason":expected["reason"],"results":{}}
     for provider, points in predictions.items():
-        result = decision(points, drawing)
+        result = decision(points, drawing) if points is not None else {
+            "decision": "HOLD", "reason": "INVALID_MODEL_RESPONSE",
+        }
         outcome = result["decision"]
-        err = distance(truth[0], points[0]) if len(truth)==len(points)==1 else None
+        err = distance(truth[0], points[0]) if points is not None and len(truth)==len(points)==1 else None
         out["results"][provider] = {
             "candidates_yx_1000":points,"decision":outcome,"reason":result["reason"],
             "singleton_error_norm":round(err,4) if err is not None else None,
@@ -139,6 +141,7 @@ def summarize(rows, providers):
             "eligible_cases":sum(r["expected"]=="RECORD_EVIDENCE" for r in rows),
             "singleton_error_mean_norm":round(statistics.mean(errors),4) if errors else None,
             "singleton_error_samples":len(errors),
+            "invalid_responses":sum(v["reason"]=="INVALID_MODEL_RESPONSE" for v in selected),
         }
     return summary
 
@@ -164,9 +167,19 @@ def load_captures(directory, predictions=None):
             item = predictions[case]
             if item["image_sha256"] != digest or item["model"] != "BAAI/RoboBrain2.5-4B":
                 raise ValueError("Model result does not match the benchmark frame or declared model")
-            candidates["robobrain-2.5-4b"] = robobrain_points(item["answer"])
-        rows.append(score(case, from_live_poses(case, meta["poses_xyz_m"]), candidates,
-                          drawing, digest))
+            try:
+                candidates["robobrain-2.5-4b"] = robobrain_points(item["answer"])
+            except ValueError:
+                candidates["robobrain-2.5-4b"] = None
+        row = score(case, from_live_poses(case, meta["poses_xyz_m"]), candidates, drawing, digest)
+        if predictions is not None:
+            model = row["results"]["robobrain-2.5-4b"]
+            model["backend"] = item.get("backend", "external")
+            model["revision"] = item.get("revision")
+            latency = item.get("latency_ms")
+            if isinstance(latency,(int,float)) and math.isfinite(latency) and latency >= 0:
+                model["latency_ms"] = latency
+        rows.append(row)
     return rows
 
 
@@ -183,7 +196,10 @@ def main():
     result = {"source":"live_gazebo_camera_and_poses","metrics":metrics,"cases":rows}
     (args.output / "benchmark.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     print("BENCHMARK_SUMMARY "+json.dumps(metrics, allow_nan=False))
-    from gallery import render
+    if pred is None:
+        from gallery import render
+    else:
+        from model_gallery import render
     render(args.output,result)
     shape = metrics["color-and-shape"]
     errors = [r["results"]["color-and-shape"]["singleton_error_norm"] for r in rows
