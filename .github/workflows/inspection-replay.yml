@@ -1,0 +1,48 @@
+name: Headless KALKI inspection replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/kalki-headless-inspection]
+    paths:
+      - 'kalki-replay-phase2/**'
+      - '.github/workflows/inspection-replay.yml'
+  pull_request:
+    paths:
+      - 'kalki-replay-phase2/**'
+      - '.github/workflows/inspection-replay.yml'
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lyrical-jetty
+            image: ros:lyrical-ros-base-resolute
+          - name: jazzy-harmonic
+            image: ros:jazzy-ros-base-noble
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify offline baseline
+        run: |
+          python3 -m unittest discover -s kalki-replay-phase2 -v
+          python3 kalki-replay-phase2/replay.py
+      - name: Build ${{ matrix.name }}
+        run: docker build --build-arg ROS_BASE="${{ matrix.image }}" -t kalki-replay kalki-replay-phase2
+      - name: Verify three decisions from live Gazebo messages
+        run: |
+          mkdir -p evidence
+          docker run --rm -v "$PWD/evidence:/evidence" kalki-replay
+          test -s evidence/live-trace.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: replay-${{ matrix.name }}
+          path: evidence/
+          if-no-files-found: warn

@@ -37,3 +37,13 @@ distinct milestones, not implied by a working parser.
 Do not move customer files or publish raw results as part of this handoff.
 Extract a shared module only after both repositories demonstrate a concrete
 need; no cross-repository runtime dependency is currently required.
+
+## KALKI headless inspection replay
+
+- [x] Synthetic fixture, read-only Gazebo-to-ROS bridge, and two-lane cloud
+  workflow prepared in [the replay directory](../kalki-replay-phase2/).
+- [x] 12 offline tests passed, including the expected record / hold / hold
+  decisions and rejection of missing or misframed poses.
+- [ ] Verify live Gazebo-to-ROS transport on ROS 2 Lyrical / Gazebo Jetty.
+- [ ] Verify the ROS 2 Jazzy / Gazebo Harmonic compatibility lane.
+- [ ] User reviews and merges the replay PR.
