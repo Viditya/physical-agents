@@ -75,3 +75,13 @@ class BenchmarkTests(TestCase):
         stats=summarize(rows,["baseline"])["baseline"]
         self.assertEqual((stats["false_accepts"],stats["hold_cases"],stats["false_holds"],stats["eligible_cases"]),(1,1,1,1))
         self.assertIsNone(stats["singleton_error_mean_norm"])
+
+    def test_invalid_model_response_is_an_auditable_hold(self):
+        row = score("clear", [[575,355]], {"model":None}, (ROOT/"scene.svg").read_bytes(), "digest")
+        model = row["results"]["model"]
+        self.assertEqual((model["decision"], model["reason"]),("HOLD","INVALID_MODEL_RESPONSE"))
+        self.assertTrue(model["false_hold"])
+        self.assertFalse(model["false_accept"])
+        self.assertEqual(summarize([row],["model"])["model"]["invalid_responses"],1)
+        absent = score("absent", [], {"model":[]}, (ROOT/"scene.svg").read_bytes(), "digest")
+        self.assertEqual(absent["results"]["model"]["reason"],"MISSING_TARGET")

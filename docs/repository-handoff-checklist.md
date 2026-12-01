@@ -47,3 +47,10 @@ need; no cross-repository runtime dependency is currently required.
 - [x] Verified live Gazebo-to-ROS transport on ROS 2 Lyrical / Gazebo Jetty.
 - [x] Verified the ROS 2 Jazzy / Gazebo Harmonic compatibility lane.
 - [x] [Replay PR #1](https://github.com/Viditya/physical-agents/pull/1) merged at the user’s request after both [live CI lanes](https://github.com/Viditya/physical-agents/actions/runs/46564182657) passed.
+
+## KALKI camera grounding
+
+- [x] Camera benchmark merged as [PR #2](https://github.com/Viditya/physical-agents/pull/2).
+- [x] [Live Gazebo Jetty capture](https://github.com/Viditya/physical-agents/actions/runs/46565313771)
+  verified the six fixture cases: color-only matched four, and color plus shape matched all six.
+- [ ] Record the pinned official RoboBrain comparison against those same frames.

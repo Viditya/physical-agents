@@ -34,4 +34,15 @@ PYTHONPATH=/path/to/RoboBrain2.5 python kalki-benchmark/robobrain_export.py evid
 python kalki-benchmark/benchmark.py evidence --robobrain robobrain-output.json
 ```
 
-The importer validates the normalized x/y tuple format, preserves every proposal, checks the image digest, and rejects malformed outputs. Raw model responses stay in the separately supplied input and are not included in the benchmark report. The provided cloud workflow measures the two image-processing baselines only; RoboBrain results require a separate GPU run.
+The importer validates normalized x/y tuples, preserves every proposal, and checks the image digest; malformed outputs produce explicit holds. Raw model responses stay in the separately supplied input and are not included in the benchmark report. The provided cloud workflow measures the two image-processing baselines only; RoboBrain results require a separate GPU run.
+
+## Reproduce the official CPU model comparison
+
+The **KALKI official RoboBrain benchmark** workflow retrieves the fixed capture from the prior
+camera job, verifies all frame hashes, and runs BAAI's pinned 4B checkpoint in bfloat16.
+It uses a standard CPU runner rather than a GPU runner. The checkpoint download is about
+9.65 GB. The fixed prompt requests zero or more (x,y) points, and the output has no retries
+or corrective postprocessing. Malformed responses are counted as explicit holds, distinct
+from valid empty lists. CPU timings start when each image is opened and exclude weight
+loading, which is shared by all six frames. Raw responses and the report are CI artifacts;
+no model output or weights are committed.

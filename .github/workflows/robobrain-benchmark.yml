@@ -1,0 +1,62 @@
+name: KALKI official RoboBrain benchmark
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/robobrain-benchmark.yml'
+      - 'kalki-benchmark/robobrain_cpu.py'
+  workflow_dispatch:
+    inputs:
+      capture_run_id:
+        description: GitHub Actions run ID containing the kalki-camera-evidence artifact
+        required: true
+        default: '46565313771'
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: kalki-robobrain-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  official-cpu:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve the fixed Gazebo capture
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: kalki-camera-evidence
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.capture_run_id || '46565313771' }}
+          path: captures
+      - name: Install CPU inference dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir \
+            --index-url https://download.pytorch.org/whl/cpu \
+            torch==2.8.0 torchvision==0.23.0
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir \
+            transformers==4.57.3 accelerate==1.11.0 pillow==11.3.0
+      - name: Run checkpoint and score exact same frames
+        env:
+          HF_HOME: ${{ runner.temp }}/kalki-hf
+        run: |
+          mkdir -p evidence
+          .venv/bin/python -m unittest discover -s kalki-benchmark -v
+          .venv/bin/python kalki-benchmark/robobrain_cpu.py captures evidence/raw-responses.json
+          .venv/bin/python kalki-benchmark/benchmark.py captures --robobrain evidence/raw-responses.json
+          cp captures/benchmark.json captures/KALKI_RoboBrain_Benchmark.png evidence/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kalki-robobrain-evidence
+          path: evidence/
+          if-no-files-found: warn
