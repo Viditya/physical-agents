@@ -54,3 +54,17 @@ need; no cross-repository runtime dependency is currently required.
 - [x] [Live Gazebo Jetty capture](https://github.com/Viditya/physical-agents/actions/runs/46565313771)
   verified the six fixture cases: color-only matched four, and color plus shape matched all six.
 - [x] [Official RoboBrain comparison](https://github.com/Viditya/physical-agents/actions/runs/46566602882) merged in [PR #3](https://github.com/Viditya/physical-agents/pull/3): 4/6 decisions, with two false accepts (no target and green decoy).
+
+## KALKI physical camera handoff
+
+- [x] Conservative board identity, four-reference calibration, workspace margin,
+  restricted-footprint, target-size, and three-frame stability policy implemented
+  in `kalki-field/`.
+- [x] Thirteen synthetic camera fixtures and the ROS 2 image-to-evidence smoke
+  test pass locally. The fixtures are software evidence and do not represent a
+  physical camera acceptance.
+- [ ] Lyrical and Jazzy cloud workflow passes on the hardware-handoff branch.
+- [ ] User prints and mounts the marker kit, rigidly mounts a rectified camera,
+  and surveys the four reference centers.
+- [ ] Physical acceptance sequence records one valid target and each required
+  `HOLD` fault with robot motion disabled.
