@@ -82,7 +82,7 @@ def main(out):
         captures=[]
         for i,case in enumerate(CASES):
             mono=make_scene(case)
-            events=[send(mono,enc="rgb8" if i%2 else "mono8")[1] for _ in range(3)]
+            # Keep the raw evidence frame at full size while using a compact ROS\n            # transport fixture that stays below CI DDS fragmentation limits.\n            camera_frame=cv2.resize(mono,(360,285),interpolation=cv2.INTER_AREA)\n            events=[send(camera_frame,enc="rgb8" if i%2 else "mono8")[1] for _ in range(3)]
             event=events[-1]
             expect="RECORD_EVIDENCE" if case.physical_xy is not None else "HOLD"
             assert (event["decision"],event["reason"])==(expect,case.expected),(case.name,event)
@@ -102,7 +102,7 @@ def main(out):
                              "error_norm":err,"fixture_kind":"synthetic_camera_view",
                              "image_sha256":sha256(png.read_bytes()).hexdigest()})
             print(f"ROS_EVIDENCE {case.name}: {event['decision']} / {event['reason']}",flush=True)
-        img=make_scene(CASES[0])
+        img=cv2.resize(make_scene(CASES[0]),(360,285),interpolation=cv2.INTER_AREA)
         observed={}
         for name,opts in (("STALE_FRAME",{"offset_ns":-2_000_000_000}),
                           ("FUTURE_FRAME",{"offset_ns":2_000_000_000}),
