@@ -53,4 +53,4 @@ need; no cross-repository runtime dependency is currently required.
 - [x] Camera benchmark merged as [PR #2](https://github.com/Viditya/physical-agents/pull/2).
 - [x] [Live Gazebo Jetty capture](https://github.com/Viditya/physical-agents/actions/runs/46565313771)
   verified the six fixture cases: color-only matched four, and color plus shape matched all six.
-- [ ] Record the pinned official RoboBrain comparison against those same frames.
+- [x] [Official RoboBrain comparison](https://github.com/Viditya/physical-agents/actions/runs/46566602882) merged in [PR #3](https://github.com/Viditya/physical-agents/pull/3): 4/6 decisions, with two false accepts (no target and green decoy).
